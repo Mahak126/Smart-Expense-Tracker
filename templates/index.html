@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Expense Tracker</title>
+  <link rel="stylesheet" href="static/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,500;0,700;1,300&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- ── HEADER ─────────────────────────────────────────────────── -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon">✦</span>
+        <h1>Expense<em>IQ</em></h1>
+      </div>
+      <div class="header-meta">
+        <span id="current-month-label" class="month-badge">— —</span>
+        <button class="budget-btn" id="open-budget-modal">Set Budget</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── STAT CARDS ──────────────────────────────────────────────── -->
+  <section class="stat-strip">
+    <div class="stat-card" id="card-total">
+      <p class="stat-label">Total Spent</p>
+      <h2 class="stat-value" id="total-expense">—</h2>
+      <p class="stat-sub">All time</p>
+    </div>
+    <div class="stat-card" id="card-monthly">
+      <p class="stat-label">This Month</p>
+      <h2 class="stat-value" id="monthly-expense">—</h2>
+      <p class="stat-sub" id="monthly-delta">vs last month</p>
+    </div>
+    <div class="stat-card" id="card-budget">
+      <p class="stat-label">Budget Left</p>
+      <h2 class="stat-value" id="budget-left">—</h2>
+      <p class="stat-sub" id="budget-sub">Set a budget to track</p>
+    </div>
+    <div class="stat-card accent-card" id="card-prediction">
+      <p class="stat-label">AI Prediction</p>
+      <h2 class="stat-value" id="prediction-val">—</h2>
+      <p class="stat-sub">Next month forecast</p>
+    </div>
+  </section>
+
+  <!-- ── MAIN GRID ───────────────────────────────────────────────── -->
+  <main class="main-grid">
+
+    <!-- LEFT — Add Expense Form -->
+    <section class="panel form-panel">
+      <h3 class="panel-title">Add Expense</h3>
+      <form id="expense-form" autocomplete="off">
+        <div class="field">
+          <label for="exp-date">Date</label>
+          <input type="date" id="exp-date" name="date" required />
+        </div>
+        <div class="field">
+          <label for="exp-amount">Amount (₹)</label>
+          <input type="number" id="exp-amount" name="amount"
+                 placeholder="0.00" min="0.01" step="0.01" required />
+        </div>
+        <div class="field">
+          <label for="exp-category">Category</label>
+          <select id="exp-category" name="category" required>
+            <option value="">— choose —</option>
+            <option value="Food">🍽 Food</option>
+            <option value="Transport">🚗 Transport</option>
+            <option value="Shopping">🛍 Shopping</option>
+            <option value="Utilities">💡 Utilities</option>
+            <option value="Entertainment">🎬 Entertainment</option>
+            <option value="Health">❤️ Health</option>
+            <option value="Education">📚 Education</option>
+            <option value="Other">📦 Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="exp-desc">Description</label>
+          <input type="text" id="exp-desc" name="description" placeholder="Short note…" />
+        </div>
+        <button type="submit" class="submit-btn" id="submit-btn">
+          <span class="btn-text">Add Expense</span>
+          <span class="btn-spinner hidden">⟳</span>
+        </button>
+        <p class="form-msg hidden" id="form-msg"></p>
+      </form>
+
+      <!-- Top category insight -->
+      <div class="insight-card" id="top-cat-card">
+        <span class="insight-icon">🏆</span>
+        <div>
+          <p class="insight-title">Highest Category</p>
+          <p class="insight-val" id="top-category">—</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT — Charts -->
+    <section class="panel chart-panel">
+      <div class="chart-tabs">
+        <button class="tab-btn active" data-tab="pie">Category Split</button>
+        <button class="tab-btn" data-tab="bar">Monthly Trend</button>
+      </div>
+      <div class="chart-wrap" id="tab-pie">
+        <canvas id="pie-chart"></canvas>
+      </div>
+      <div class="chart-wrap hidden" id="tab-bar">
+        <canvas id="bar-chart"></canvas>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── ALERTS & INSIGHTS ───────────────────────────────────────── -->
+  <section class="bottom-strip">
+
+    <div class="panel alerts-panel">
+      <h3 class="panel-title">🔔 Alerts</h3>
+      <div id="alerts-list">
+        <p class="empty-state">No alerts right now — you're on track!</p>
+      </div>
+    </div>
+
+    <div class="panel recent-panel">
+      <h3 class="panel-title">Recent Transactions</h3>
+      <div id="recent-list">
+        <p class="empty-state">No transactions yet.</p>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ── BUDGET MODAL ────────────────────────────────────────────── -->
+  <div class="modal-overlay hidden" id="budget-modal">
+    <div class="modal-box">
+      <h3>Set Monthly Budget</h3>
+      <p>Define how much you plan to spend this month.</p>
+      <input type="number" id="budget-input" placeholder="e.g. 10000" min="0" step="100" />
+      <div class="modal-actions">
+        <button id="save-budget-btn" class="submit-btn">Save Budget</button>
+        <button id="close-budget-modal" class="ghost-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
